@@ -245,6 +245,7 @@ describe("MessageBubble", () => {
 
     const quote = screen.getByLabelText("Quoted context");
     expect(quote).toHaveTextContent("selected assistant excerpt");
+    expect(quote).not.toHaveAttribute("title");
     expect(screen.queryByText("Quoted context")).not.toBeInTheDocument();
     expect(screen.getByText("What about this?")).toBeInTheDocument();
 
@@ -1033,9 +1034,8 @@ describe("MessageBubble", () => {
 
     const usage = screen.getByText("12.4K in · 823 out · 78% cached · 18s");
     expect(usage).toHaveAttribute("data-turn-usage");
-    fireEvent.focus(usage);
-    expect(screen.getByRole("tooltip")).toHaveTextContent("12.4K in · 823 out · 78% cached · 18s");
-    expect(screen.getByRole("tooltip")).not.toHaveTextContent("Context now");
+    expect(usage).not.toHaveAttribute("tabindex");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
   it("marks estimated usage and omits cache when the provider did not report it", () => {

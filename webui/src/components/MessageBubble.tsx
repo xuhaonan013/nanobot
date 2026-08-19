@@ -217,23 +217,30 @@ function TurnUsageMeta({
   if (approximate) {
     details.push(t("message.usage.estimated", { defaultValue: "Includes estimated usage" }));
   }
+  const usageMeta = (
+    <span
+      data-turn-usage
+      tabIndex={details.length ? 0 : undefined}
+      className={cn(
+        "text-[11px] leading-none text-muted-foreground/70 tabular-nums",
+        details.length && "cursor-help",
+      )}
+    >
+      {parts.join(" · ")}
+    </span>
+  );
+
+  if (details.length === 0) return usageMeta;
+
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          data-turn-usage
-          tabIndex={details.length ? 0 : undefined}
-          className="cursor-help text-[11px] leading-none text-muted-foreground/70 tabular-nums"
-        >
-          {parts.join(" · ")}
-        </span>
-      </TooltipTrigger>
+      <TooltipTrigger asChild>{usageMeta}</TooltipTrigger>
       <TooltipContent
         side="top"
         align="start"
         className="max-w-96 whitespace-nowrap"
       >
-        {details.length ? details.join(" · ") : parts.join(" · ")}
+        {details.join(" · ")}
       </TooltipContent>
     </Tooltip>
   );
@@ -647,7 +654,6 @@ function UserQuotedContext({ text, label }: { text: string; label: string }) {
         "border border-border/60 bg-muted/35 px-3 py-2 text-left text-muted-foreground",
       )}
       aria-label={label}
-      title={text}
     >
       <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
       <p className="min-w-0 line-clamp-3 whitespace-pre-wrap text-[13px]/[1.45] [overflow-wrap:anywhere]">
