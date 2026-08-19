@@ -52,11 +52,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   floatingItemClassName,
   floatingSurfaceElevationClassName,
   floatingSurfaceVisualClassName,
@@ -213,12 +208,12 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
         ? "caution"
         : "normal";
   const contextDescription = t("thread.composer.context.tooltip", {
-    defaultValue: "Last measured context usage: {{tokens}}{{capacity}}",
+    defaultValue: "Context · {{tokens}}{{capacity}}",
     tokens: context,
     capacity,
   });
   const meterDescription = t("thread.composer.context.meterDescription", {
-    defaultValue: "{{context}}. {{percent}}% of the context window is used.",
+    defaultValue: "{{context}}. {{percent}}% used.",
     context: contextDescription,
     percent: percentage,
   });
@@ -226,66 +221,62 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
   const ringLength = ringCircumference * percentage / 100;
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          data-testid="composer-context-usage"
-          aria-label={meterDescription}
-          title={contextDescription}
-          className={cn(
-            "inline-flex size-7 shrink-0 items-center justify-center rounded-full",
-            "text-muted-foreground/80 transition-colors hover:bg-muted/70 hover:text-foreground/75",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          )}
-        >
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
+    <TooltipProvider delayDuration={300} skipDelayDuration={80}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            data-testid="composer-context-usage"
+            aria-label={meterDescription}
             className={cn(
-              "size-4 shrink-0 -rotate-90",
-              status === "critical" && "text-destructive",
-              status === "caution" && "text-amber-600 dark:text-amber-400",
-              status === "normal" && "text-muted-foreground/75",
+              "inline-flex size-5 shrink-0 items-center justify-center rounded-full",
+              "text-muted-foreground/75 transition-colors hover:text-foreground/85",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
           >
-            <circle
-              cx="8"
-              cy="8"
-              r="6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="opacity-20"
-            />
-            <circle
-              cx="8"
-              cy="8"
-              r="6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeDasharray={`${ringLength} ${ringCircumference}`}
-              data-testid="composer-context-meter"
-            />
-          </svg>
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        side="top"
-        align="end"
-        sideOffset={8}
-        role="dialog"
-        aria-label={t("thread.composer.context.details", { defaultValue: "Context usage" })}
-        className="w-fit max-w-[calc(100vw-2rem)] rounded-control px-3 py-2"
-      >
-        <p className="whitespace-nowrap text-sm font-medium text-foreground">
-          {t("thread.composer.context.details", { defaultValue: "Context usage" })}
-          <span className="tabular-nums"> {context}{capacity}</span>
-        </p>
-      </PopoverContent>
-    </Popover>
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              className={cn(
+                "size-[15px] shrink-0 -rotate-90",
+                status === "critical" && "text-destructive",
+                status === "caution" && "text-amber-600 dark:text-amber-400",
+                status === "normal" && "text-muted-foreground/75",
+              )}
+            >
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                className="opacity-20"
+              />
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeDasharray={`${ringLength} ${ringCircumference}`}
+                data-testid="composer-context-meter"
+              />
+            </svg>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent
+          side="top"
+          align="center"
+          sideOffset={8}
+          className="w-fit max-w-[calc(100vw-2rem)] rounded-full border-border/70 px-2.5 py-1 text-xs font-medium shadow-[0_8px_24px_rgba(15,23,42,0.13)]"
+        >
+          <span className="whitespace-nowrap tabular-nums">{contextDescription}</span>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
 

@@ -1196,9 +1196,8 @@
       "configureModel": "配置模型",
       "switchModel": "切换本次对话所用模型",
       "context": {
-        "tooltip": "最近一次模型请求的上下文：{{tokens}}{{capacity}}",
-        "details": "上下文用量",
-        "meterDescription": "{{context}}。已使用上下文窗口的 {{percent}}%。"
+        "tooltip": "上下文 · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}。已使用 {{percent}}%。"
       },
       "queued": {
         "label": "排队中的引导消息",

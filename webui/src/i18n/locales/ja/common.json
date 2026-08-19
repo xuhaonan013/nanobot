@@ -1183,9 +1183,8 @@
       "configureModel": "モデルを設定",
       "switchModel": "この会話で使うモデルを切り替える",
       "context": {
-        "tooltip": "直近のモデル呼び出し時のコンテキスト: {{tokens}}{{capacity}}",
-        "details": "コンテキスト使用量",
-        "meterDescription": "{{context}}。コンテキストウィンドウの {{percent}}% を使用中"
+        "tooltip": "コンテキスト · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}。{{percent}}% 使用中"
       },
       "queued": {
         "label": "保留中のガイド",

@@ -1184,9 +1184,8 @@
       "configureModel": "Configurar modelo",
       "switchModel": "Cambiar el modelo de este chat",
       "context": {
-        "tooltip": "Contexto de la última solicitud al modelo: {{tokens}}{{capacity}}",
-        "details": "Uso del contexto",
-        "meterDescription": "{{context}}. Se usa el {{percent}} % de la ventana de contexto."
+        "tooltip": "Contexto · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}. {{percent}} % usado."
       },
       "queued": {
         "label": "Guía en cola",

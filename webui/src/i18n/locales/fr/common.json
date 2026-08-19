@@ -1183,9 +1183,8 @@
       "configureModel": "Configurer le modèle",
       "switchModel": "Changer le modèle de cette conversation",
       "context": {
-        "tooltip": "Contexte de la dernière requête au modèle : {{tokens}}{{capacity}}",
-        "details": "Utilisation du contexte",
-        "meterDescription": "{{context}}. {{percent}} % de la fenêtre de contexte est utilisé."
+        "tooltip": "Contexte · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}. {{percent}} % utilisé."
       },
       "queued": {
         "label": "Guidage en attente",

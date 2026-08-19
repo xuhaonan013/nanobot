@@ -1197,9 +1197,8 @@
       "configureModel": "Configure model",
       "switchModel": "Switch model for this chat",
       "context": {
-        "tooltip": "Last measured context usage: {{tokens}}{{capacity}}",
-        "details": "Context usage",
-        "meterDescription": "{{context}}. {{percent}}% of the context window is used."
+        "tooltip": "Context · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}. {{percent}}% used."
       },
       "queued": {
         "label": "Queued guidance",

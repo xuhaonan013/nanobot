@@ -1183,9 +1183,8 @@
       "configureModel": "Cấu hình mô hình",
       "switchModel": "Chuyển mô hình cho cuộc trò chuyện này",
       "context": {
-        "tooltip": "Ngữ cảnh của yêu cầu mô hình gần nhất: {{tokens}}{{capacity}}",
-        "details": "Mức dùng ngữ cảnh",
-        "meterDescription": "{{context}}. Đã dùng {{percent}}% cửa sổ ngữ cảnh."
+        "tooltip": "Ngữ cảnh · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}. Đã dùng {{percent}}%."
       },
       "queued": {
         "label": "Hướng dẫn đang chờ",

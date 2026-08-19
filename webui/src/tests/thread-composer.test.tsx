@@ -527,7 +527,7 @@ describe("ThreadComposer", () => {
     expect(screen.getByText("gpt-5.6-sol")).toBeInTheDocument();
   });
 
-  it("shows a context meter beside the model selector", () => {
+  it("shows a compact context meter beside the model selector", async () => {
     render(
       <ThreadComposer
         onSend={vi.fn()}
@@ -543,19 +543,18 @@ describe("ThreadComposer", () => {
     );
 
     const context = screen.getByTestId("composer-context-usage");
-    expect(context).toHaveClass("size-7", "rounded-full");
+    expect(context).toHaveClass("size-5", "rounded-full");
     expect(context).not.toHaveTextContent("Context 74.9K / 1M");
     expect(screen.getByTestId("composer-context-meter")).toBeInTheDocument();
     expect(context).toHaveAccessibleName(
-      "Last measured context usage: 74.9K / 1M. 7% of the context window is used.",
+      "Context · 74.9K / 1M. 7% used.",
     );
 
-    fireEvent.click(context);
-    expect(screen.getByRole("dialog", { name: "Context usage" })).toHaveTextContent(
-      "Context usage 74.9K / 1M",
-    );
-    expect(screen.getByRole("dialog")).toHaveClass("w-fit", "px-3", "py-2");
-    expect(screen.getByRole("dialog")).not.toHaveTextContent("Available");
+    fireEvent.focus(context);
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveTextContent("Context · 74.9K / 1M");
+    expect(tooltip.parentElement).toHaveClass("rounded-full", "px-2.5", "py-1");
+    expect(tooltip.parentElement).not.toHaveTextContent("Available");
   });
 
   it("keeps the thread composer compact while matching the hero style", () => {

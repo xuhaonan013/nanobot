@@ -1183,9 +1183,8 @@
       "configureModel": "모델 설정",
       "switchModel": "이 대화에서 사용할 모델 전환",
       "context": {
-        "tooltip": "가장 최근 모델 요청의 컨텍스트: {{tokens}}{{capacity}}",
-        "details": "컨텍스트 사용량",
-        "meterDescription": "{{context}}. 컨텍스트 창의 {{percent}}%가 사용 중입니다."
+        "tooltip": "컨텍스트 · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}. {{percent}}% 사용 중."
       },
       "queued": {
         "label": "대기 중인 안내",

@@ -1183,9 +1183,8 @@
       "configureModel": "Konfigurasi model",
       "switchModel": "Ganti model untuk percakapan ini",
       "context": {
-        "tooltip": "Konteks permintaan model terakhir: {{tokens}}{{capacity}}",
-        "details": "Penggunaan konteks",
-        "meterDescription": "{{context}}. {{percent}}% jendela konteks telah digunakan."
+        "tooltip": "Konteks · {{tokens}}{{capacity}}",
+        "meterDescription": "{{context}}. {{percent}}% digunakan."
       },
       "queued": {
         "label": "Panduan antrean",
