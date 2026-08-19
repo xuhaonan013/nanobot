@@ -587,9 +587,12 @@ describe("ThreadComposer", () => {
   it("opens a model picker and switches presets with one click", async () => {
     const { badge, onPresetChange } = renderPresetComposer();
     expect(badge).toHaveClass("h-9");
+    expect(badge).toHaveClass("w-fit");
     fireEvent.click(badge);
     const picker = screen.getByRole("dialog", { name: "Switch model for this chat" });
     expect(picker).toHaveClass("w-[min(23rem,calc(100vw-2rem))]");
+    expect(badge).toHaveClass("w-[min(23rem,calc(100vw-2rem))]");
+    expect(badge.querySelector(".composer-model-pill")).toHaveClass("w-full", "justify-between");
     expect(within(picker).getAllByRole("option")).toHaveLength(3);
     expect(within(picker).getByRole("option", { name: "kimi" })).toHaveAttribute(
       "aria-selected",
@@ -598,6 +601,7 @@ describe("ThreadComposer", () => {
     fireEvent.click(within(picker).getByRole("option", { name: "dspro" }));
     expect(onPresetChange).toHaveBeenCalledWith("dspro");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(badge).toHaveClass("w-fit");
   });
 
   it("uses the same click picker in hero mode", () => {

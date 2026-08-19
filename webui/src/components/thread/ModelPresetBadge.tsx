@@ -11,6 +11,8 @@ import { useLogoFallback } from "@/hooks/useLogoFallback";
 import { inferProviderFromModelName, providerBrand } from "@/lib/provider-brand";
 import { cn } from "@/lib/utils";
 
+const pickerWidthClassName = "w-[min(23rem,calc(100vw-2rem))]";
+
 export interface ModelPresetOption {
   name: string;
   model?: string | null;
@@ -98,6 +100,7 @@ export function ModelPresetBadge({
       fallbackFromLabel={fallbackModelName ? label : null}
       isHero={isHero}
       showChevron={canSwitch}
+      expanded={open}
     />
   );
 
@@ -133,7 +136,8 @@ export function ModelPresetBadge({
           aria-label={label}
           aria-expanded={open}
           className={cn(
-            "thread-composer-model-badge group inline-flex w-fit min-w-0 max-w-[min(18rem,44vw)] cursor-pointer appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline-none",
+            "thread-composer-model-badge group inline-flex min-w-0 cursor-pointer appearance-none border-0 bg-transparent p-0 shadow-none transition-[width] duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none",
+            open ? pickerWidthClassName : "w-fit max-w-[min(18rem,44vw)]",
             isHero ? "h-8" : "h-9",
           )}
         >
@@ -146,7 +150,7 @@ export function ModelPresetBadge({
         sideOffset={10}
         role="dialog"
         aria-label={switchModelLabel}
-        className="w-[min(23rem,calc(100vw-2rem))] p-1.5"
+        className={cn(pickerWidthClassName, "p-1.5")}
       >
         <p className="px-2.5 pb-1.5 pt-1 text-[11.5px] font-medium text-muted-foreground">
           {switchModelLabel}
@@ -221,6 +225,7 @@ function PresetPill({
   fallbackFromLabel,
   isHero,
   showChevron = false,
+  expanded = false,
 }: {
   label: string;
   modelDetail?: string | null;
@@ -231,6 +236,7 @@ function PresetPill({
   fallbackFromLabel?: string | null;
   isHero: boolean;
   showChevron?: boolean;
+  expanded?: boolean;
 }) {
   const labelRef = useRef<HTMLSpanElement | null>(null);
   const [labelOverflows, setLabelOverflows] = useState(false);
@@ -257,7 +263,8 @@ function PresetPill({
       data-fallback={fallbackModelName ? "true" : undefined}
       title={fallbackTitle || undefined}
       className={cn(
-        "composer-model-badge composer-model-pill inline-flex h-full w-fit max-w-full min-w-0 shrink-0 items-center rounded-full border border-border/55 bg-card font-medium text-foreground/70",
+        "composer-model-badge composer-model-pill inline-flex h-full max-w-full min-w-0 shrink-0 items-center rounded-full border border-border/55 bg-card font-medium text-foreground/70",
+        expanded ? "w-full justify-between" : "w-fit",
         "transition-[color,background-color,border-color,transform] duration-150 ease-out group-focus-visible:ring-2 group-focus-visible:ring-ring/45",
         needsSetup && "border-amber-500/35 bg-amber-50/70 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200",
         isHero ? "gap-1.5 px-2.5 text-[12px]" : "gap-2 px-3 text-[12.5px]",
