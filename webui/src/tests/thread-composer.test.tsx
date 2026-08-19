@@ -544,7 +544,7 @@ describe("ThreadComposer", () => {
     expect(screen.getByText("gpt-5.6-sol")).toBeInTheDocument();
   });
 
-  it("shows the latest measured context beside the model selector", () => {
+  it("shows a context meter beside the model selector", () => {
     render(
       <ThreadComposer
         onSend={vi.fn()}
@@ -560,7 +560,8 @@ describe("ThreadComposer", () => {
     );
 
     const context = screen.getByTestId("composer-context-usage");
-    expect(context).toHaveTextContent("Context 74.9K / 1M");
+    expect(context).toHaveClass("size-7", "rounded-full");
+    expect(context).not.toHaveTextContent("Context 74.9K / 1M");
     expect(screen.getByTestId("composer-context-meter")).toBeInTheDocument();
     expect(context).toHaveAccessibleName(
       "Last measured context usage: 74.9K / 1M. 7% of the context window is used.",

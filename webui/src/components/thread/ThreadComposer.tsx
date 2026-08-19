@@ -202,20 +202,13 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
   const capacity = contextWindow !== null
     ? ` / ${formatCompactTokenCount(contextWindow)}`
     : "";
-  const label = t("thread.composer.context.label", {
-    defaultValue: "Context {{tokens}}{{capacity}}",
-    tokens: context,
-    capacity,
-  });
-  const percentage = contextWindow === null
-    ? null
-    : Math.min(100, Math.round(usage.contextTokens / contextWindow * 100));
-  const remaining = contextWindow === null
-    ? null
-    : Math.max(0, contextWindow - usage.contextTokens);
-  const status = percentage === null
-    ? "unknown"
-    : percentage >= 90
+  // The meter is meaningful only with a known capacity.  Do not turn an
+  // otherwise unknown total into a second, text-heavy control beside the
+  // model picker.
+  if (contextWindow === null) return null;
+  const percentage = Math.min(100, Math.round(usage.contextTokens / contextWindow * 100));
+  const remaining = Math.max(0, contextWindow - usage.contextTokens);
+  const status = percentage >= 90
       ? "critical"
       : percentage >= 75
         ? "caution"
@@ -225,15 +218,13 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
     tokens: context,
     capacity,
   });
-  const meterDescription = percentage === null
-    ? contextDescription
-    : t("thread.composer.context.meterDescription", {
-      defaultValue: "{{context}}. {{percent}}% of the context window is used.",
-      context: contextDescription,
-      percent: percentage,
-    });
+  const meterDescription = t("thread.composer.context.meterDescription", {
+    defaultValue: "{{context}}. {{percent}}% of the context window is used.",
+    context: contextDescription,
+    percent: percentage,
+  });
   const ringCircumference = 2 * Math.PI * 6;
-  const ringLength = percentage === null ? 0 : ringCircumference * percentage / 100;
+  const ringLength = ringCircumference * percentage / 100;
 
   return (
     <Popover>
@@ -242,48 +233,44 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
           type="button"
           data-testid="composer-context-usage"
           aria-label={meterDescription}
+          title={contextDescription}
           className={cn(
-            "inline-flex min-w-0 max-w-[min(40vw,16rem)] shrink items-center gap-1.5",
-            "rounded-full border border-border/55 bg-card py-1 pl-2 pr-2.5 text-[11px] leading-none",
-            "text-muted-foreground/80 shadow-[0_2px_8px_rgba(15,23,42,0.04)]",
-            "transition-colors hover:border-border hover:text-foreground/75",
+            "inline-flex size-7 shrink-0 items-center justify-center rounded-full",
+            "text-muted-foreground/80 transition-colors hover:bg-muted/70 hover:text-foreground/75",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           )}
         >
-          {contextWindow !== null ? (
-            <svg
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-              className={cn(
-                "size-3.5 shrink-0 -rotate-90",
-                status === "critical" && "text-destructive",
-                status === "caution" && "text-amber-600 dark:text-amber-400",
-                status === "normal" && "text-muted-foreground/75",
-              )}
-            >
-              <circle
-                cx="8"
-                cy="8"
-                r="6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="opacity-20"
-              />
-              <circle
-                cx="8"
-                cy="8"
-                r="6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeDasharray={`${ringLength} ${ringCircumference}`}
-                data-testid="composer-context-meter"
-              />
-            </svg>
-          ) : null}
-          <span className="truncate tabular-nums">{label}</span>
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            className={cn(
+              "size-4 shrink-0 -rotate-90",
+              status === "critical" && "text-destructive",
+              status === "caution" && "text-amber-600 dark:text-amber-400",
+              status === "normal" && "text-muted-foreground/75",
+            )}
+          >
+            <circle
+              cx="8"
+              cy="8"
+              r="6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="opacity-20"
+            />
+            <circle
+              cx="8"
+              cy="8"
+              r="6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray={`${ringLength} ${ringCircumference}`}
+              data-testid="composer-context-meter"
+            />
+          </svg>
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -298,40 +285,36 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
           <p className="text-sm font-medium text-foreground">
             {t("thread.composer.context.details", { defaultValue: "Context usage" })}
           </p>
-          {percentage !== null ? (
-            <span
-              className={cn(
-                "shrink-0 text-xs font-medium tabular-nums",
-                status === "critical" && "text-destructive",
-                status === "caution" && "text-amber-600 dark:text-amber-400",
-                status === "normal" && "text-muted-foreground",
-              )}
-            >
-              {t("thread.composer.context.percentUsed", {
-                defaultValue: "{{percent}}% used",
-                percent: percentage,
-              })}
-            </span>
-          ) : null}
+          <span
+            className={cn(
+              "shrink-0 text-xs font-medium tabular-nums",
+              status === "critical" && "text-destructive",
+              status === "caution" && "text-amber-600 dark:text-amber-400",
+              status === "normal" && "text-muted-foreground",
+            )}
+          >
+            {t("thread.composer.context.percentUsed", {
+              defaultValue: "{{percent}}% used",
+              percent: percentage,
+            })}
+          </span>
         </div>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {t("thread.composer.context.lastMeasured", {
             defaultValue: "Measured after the previous model request",
           })}
         </p>
-        {percentage !== null ? (
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted">
-            <div
-              className={cn(
-                "h-full rounded-full transition-[width] duration-300 ease-out",
-                status === "critical" && "bg-destructive",
-                status === "caution" && "bg-amber-500",
-                status === "normal" && "bg-muted-foreground/60",
-              )}
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-        ) : null}
+        <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted">
+          <div
+            className={cn(
+              "h-full rounded-full transition-[width] duration-300 ease-out",
+              status === "critical" && "bg-destructive",
+              status === "caution" && "bg-amber-500",
+              status === "normal" && "bg-muted-foreground/60",
+            )}
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
         <dl className="mt-3 grid gap-1.5 text-xs">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-muted-foreground">
@@ -339,26 +322,22 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
             </dt>
             <dd className="font-medium tabular-nums text-foreground">{context}</dd>
           </div>
-          {remaining !== null ? (
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted-foreground">
-                {t("thread.composer.context.remaining", { defaultValue: "Available" })}
-              </dt>
-              <dd className="font-medium tabular-nums text-foreground">
-                {formatCompactTokenCount(remaining)}
-              </dd>
-            </div>
-          ) : null}
-          {contextWindow !== null ? (
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-muted-foreground">
-                {t("thread.composer.context.window", { defaultValue: "Window" })}
-              </dt>
-              <dd className="font-medium tabular-nums text-foreground">
-                {formatCompactTokenCount(contextWindow)}
-              </dd>
-            </div>
-          ) : null}
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted-foreground">
+              {t("thread.composer.context.remaining", { defaultValue: "Available" })}
+            </dt>
+            <dd className="font-medium tabular-nums text-foreground">
+              {formatCompactTokenCount(remaining)}
+            </dd>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted-foreground">
+              {t("thread.composer.context.window", { defaultValue: "Window" })}
+            </dt>
+            <dd className="font-medium tabular-nums text-foreground">
+              {formatCompactTokenCount(contextWindow)}
+            </dd>
+          </div>
         </dl>
       </PopoverContent>
     </Popover>
