@@ -1182,15 +1182,10 @@
       "modelNotConfigured": "Modèle non configuré",
       "configureModel": "Configurer le modèle",
       "context": {
-        "label": "Contexte {{tokens}}{{capacity}}",
         "tooltip": "Contexte de la dernière requête au modèle : {{tokens}}{{capacity}}",
         "details": "Utilisation du contexte",
         "lastMeasured": "Mesurée après la requête précédente au modèle",
-        "meterDescription": "{{context}}. {{percent}} % de la fenêtre de contexte est utilisé.",
-        "percentUsed": "{{percent}} % utilisé",
-        "used": "Utilisé",
-        "remaining": "Disponible",
-        "window": "Fenêtre"
+        "meterDescription": "{{context}}. {{percent}} % de la fenêtre de contexte est utilisé."
       },
       "queued": {
         "label": "Guidage en attente",

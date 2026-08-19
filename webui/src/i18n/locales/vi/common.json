@@ -1182,15 +1182,10 @@
       "modelNotConfigured": "Chưa cấu hình mô hình",
       "configureModel": "Cấu hình mô hình",
       "context": {
-        "label": "Ngữ cảnh {{tokens}}{{capacity}}",
         "tooltip": "Ngữ cảnh của yêu cầu mô hình gần nhất: {{tokens}}{{capacity}}",
         "details": "Mức dùng ngữ cảnh",
         "lastMeasured": "Được đo sau yêu cầu mô hình trước đó",
-        "meterDescription": "{{context}}. Đã dùng {{percent}}% cửa sổ ngữ cảnh.",
-        "percentUsed": "Đã dùng {{percent}}%",
-        "used": "Đã dùng",
-        "remaining": "Còn lại",
-        "window": "Cửa sổ"
+        "meterDescription": "{{context}}. Đã dùng {{percent}}% cửa sổ ngữ cảnh."
       },
       "queued": {
         "label": "Hướng dẫn đang chờ",

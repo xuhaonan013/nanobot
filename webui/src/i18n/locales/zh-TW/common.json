@@ -1182,15 +1182,10 @@
       "modelNotConfigured": "尚未設定模型",
       "configureModel": "設定模型",
       "context": {
-        "label": "上下文 {{tokens}}{{capacity}}",
         "tooltip": "最近一次模型請求的上下文：{{tokens}}{{capacity}}",
         "details": "上下文用量",
         "lastMeasured": "在上一個模型請求後測得",
-        "meterDescription": "{{context}}。已使用上下文視窗的 {{percent}}%。",
-        "percentUsed": "已使用 {{percent}}%",
-        "used": "已使用",
-        "remaining": "可用",
-        "window": "視窗"
+        "meterDescription": "{{context}}。已使用上下文視窗的 {{percent}}%。"
       },
       "queued": {
         "label": "佇列中的引導訊息",

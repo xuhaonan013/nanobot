@@ -1182,15 +1182,10 @@
       "modelNotConfigured": "モデルが未設定です",
       "configureModel": "モデルを設定",
       "context": {
-        "label": "コンテキスト {{tokens}}{{capacity}}",
         "tooltip": "直近のモデル呼び出し時のコンテキスト: {{tokens}}{{capacity}}",
         "details": "コンテキスト使用量",
         "lastMeasured": "前回のモデルリクエスト後に計測",
-        "meterDescription": "{{context}}。コンテキストウィンドウの {{percent}}% を使用中",
-        "percentUsed": "{{percent}}% 使用中",
-        "used": "使用済み",
-        "remaining": "残り",
-        "window": "ウィンドウ"
+        "meterDescription": "{{context}}。コンテキストウィンドウの {{percent}}% を使用中"
       },
       "queued": {
         "label": "保留中のガイド",

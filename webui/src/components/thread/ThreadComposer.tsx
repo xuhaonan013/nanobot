@@ -207,7 +207,6 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
   // model picker.
   if (contextWindow === null) return null;
   const percentage = Math.min(100, Math.round(usage.contextTokens / contextWindow * 100));
-  const remaining = Math.max(0, contextWindow - usage.contextTokens);
   const status = percentage >= 90
       ? "critical"
       : percentage >= 75
@@ -281,64 +280,17 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
         aria-label={t("thread.composer.context.details", { defaultValue: "Context usage" })}
         className="w-60 rounded-control p-3"
       >
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="text-sm font-medium text-foreground">
-            {t("thread.composer.context.details", { defaultValue: "Context usage" })}
-          </p>
-          <span
-            className={cn(
-              "shrink-0 text-xs font-medium tabular-nums",
-              status === "critical" && "text-destructive",
-              status === "caution" && "text-amber-600 dark:text-amber-400",
-              status === "normal" && "text-muted-foreground",
-            )}
-          >
-            {t("thread.composer.context.percentUsed", {
-              defaultValue: "{{percent}}% used",
-              percent: percentage,
-            })}
-          </span>
-        </div>
+        <p className="text-sm font-medium text-foreground">
+          {t("thread.composer.context.details", { defaultValue: "Context usage" })}
+        </p>
+        <p className="mt-1 tabular-nums text-lg font-medium tracking-tight text-foreground">
+          {context}{capacity}
+        </p>
         <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
           {t("thread.composer.context.lastMeasured", {
             defaultValue: "Measured after the previous model request",
           })}
         </p>
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted">
-          <div
-            className={cn(
-              "h-full rounded-full transition-[width] duration-300 ease-out",
-              status === "critical" && "bg-destructive",
-              status === "caution" && "bg-amber-500",
-              status === "normal" && "bg-muted-foreground/60",
-            )}
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
-        <dl className="mt-3 grid gap-1.5 text-xs">
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">
-              {t("thread.composer.context.used", { defaultValue: "Used" })}
-            </dt>
-            <dd className="font-medium tabular-nums text-foreground">{context}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">
-              {t("thread.composer.context.remaining", { defaultValue: "Available" })}
-            </dt>
-            <dd className="font-medium tabular-nums text-foreground">
-              {formatCompactTokenCount(remaining)}
-            </dd>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <dt className="text-muted-foreground">
-              {t("thread.composer.context.window", { defaultValue: "Window" })}
-            </dt>
-            <dd className="font-medium tabular-nums text-foreground">
-              {formatCompactTokenCount(contextWindow)}
-            </dd>
-          </div>
-        </dl>
       </PopoverContent>
     </Popover>
   );

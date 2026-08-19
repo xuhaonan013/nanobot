@@ -571,10 +571,11 @@ describe("ThreadComposer", () => {
     expect(screen.getByRole("dialog", { name: "Context usage" })).toHaveTextContent(
       "Context usage",
     );
-    expect(screen.getByRole("dialog")).toHaveTextContent("7% used");
-    expect(screen.getByRole("dialog")).toHaveTextContent("Used74.9K");
-    expect(screen.getByRole("dialog")).toHaveTextContent("Available925K");
-    expect(screen.getByRole("dialog")).toHaveTextContent("Window1M");
+    expect(screen.getByRole("dialog")).toHaveTextContent("74.9K / 1M");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Measured after the previous model request",
+    );
+    expect(screen.getByRole("dialog")).not.toHaveTextContent("Available");
   });
 
   it("keeps the thread composer compact while matching the hero style", () => {

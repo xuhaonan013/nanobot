@@ -1196,15 +1196,10 @@
       "modelNotConfigured": "Model not configured",
       "configureModel": "Configure model",
       "context": {
-        "label": "Context {{tokens}}{{capacity}}",
         "tooltip": "Last measured context usage: {{tokens}}{{capacity}}",
         "details": "Context usage",
         "lastMeasured": "Measured after the previous model request",
-        "meterDescription": "{{context}}. {{percent}}% of the context window is used.",
-        "percentUsed": "{{percent}}% used",
-        "used": "Used",
-        "remaining": "Available",
-        "window": "Window"
+        "meterDescription": "{{context}}. {{percent}}% of the context window is used."
       },
       "queued": {
         "label": "Queued guidance",
