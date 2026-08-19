@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { Check, ChevronDown, CircleHelp, Sparkles } from "lucide-react";
+import { Check, CircleHelp, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -273,7 +273,6 @@ export function ModelPresetBadge({
       fallbackModelName={fallbackModelName}
       fallbackFromLabel={fallbackModelName ? label : null}
       isHero={isHero}
-      showChevron={canSwitch}
     />
   );
 
@@ -465,7 +464,6 @@ function PresetPill({
   fallbackModelName,
   fallbackFromLabel,
   isHero,
-  showChevron = false,
   offset,
   scale,
 }: {
@@ -477,7 +475,6 @@ function PresetPill({
   fallbackModelName?: string | null;
   fallbackFromLabel?: string | null;
   isHero: boolean;
-  showChevron?: boolean;
   offset?: number;
   scale?: number;
 }) {
@@ -537,7 +534,6 @@ function PresetPill({
       >
         {label}
       </span>
-      {showChevron ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden /> : null}
     </span>
   );
 }
