@@ -1198,7 +1198,6 @@
       "context": {
         "tooltip": "Last measured context usage: {{tokens}}{{capacity}}",
         "details": "Context usage",
-        "lastMeasured": "Measured after the previous model request",
         "meterDescription": "{{context}}. {{percent}}% of the context window is used."
       },
       "queued": {

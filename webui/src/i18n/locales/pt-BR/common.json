@@ -1198,7 +1198,6 @@
       "context": {
         "tooltip": "Contexto da última solicitação ao modelo: {{tokens}}{{capacity}}",
         "details": "Uso do contexto",
-        "lastMeasured": "Medido após a solicitação anterior ao modelo",
         "meterDescription": "{{context}}. {{percent}}% da janela de contexto está em uso."
       },
       "queued": {

@@ -1184,7 +1184,6 @@
       "context": {
         "tooltip": "Contexte de la dernière requête au modèle : {{tokens}}{{capacity}}",
         "details": "Utilisation du contexte",
-        "lastMeasured": "Mesurée après la requête précédente au modèle",
         "meterDescription": "{{context}}. {{percent}} % de la fenêtre de contexte est utilisé."
       },
       "queued": {

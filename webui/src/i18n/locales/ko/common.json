@@ -1184,7 +1184,6 @@
       "context": {
         "tooltip": "가장 최근 모델 요청의 컨텍스트: {{tokens}}{{capacity}}",
         "details": "컨텍스트 사용량",
-        "lastMeasured": "이전 모델 요청 후 측정됨",
         "meterDescription": "{{context}}. 컨텍스트 창의 {{percent}}%가 사용 중입니다."
       },
       "queued": {

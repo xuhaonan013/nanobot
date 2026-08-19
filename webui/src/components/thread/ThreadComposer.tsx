@@ -278,18 +278,11 @@ function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null })
         sideOffset={8}
         role="dialog"
         aria-label={t("thread.composer.context.details", { defaultValue: "Context usage" })}
-        className="w-60 rounded-control p-3"
+        className="w-fit max-w-[calc(100vw-2rem)] rounded-control px-3 py-2"
       >
-        <p className="text-sm font-medium text-foreground">
+        <p className="whitespace-nowrap text-sm font-medium text-foreground">
           {t("thread.composer.context.details", { defaultValue: "Context usage" })}
-        </p>
-        <p className="mt-1 tabular-nums text-lg font-medium tracking-tight text-foreground">
-          {context}{capacity}
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {t("thread.composer.context.lastMeasured", {
-            defaultValue: "Measured after the previous model request",
-          })}
+          <span className="tabular-nums"> {context}{capacity}</span>
         </p>
       </PopoverContent>
     </Popover>

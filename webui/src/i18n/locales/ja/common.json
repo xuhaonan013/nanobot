@@ -1184,7 +1184,6 @@
       "context": {
         "tooltip": "直近のモデル呼び出し時のコンテキスト: {{tokens}}{{capacity}}",
         "details": "コンテキスト使用量",
-        "lastMeasured": "前回のモデルリクエスト後に計測",
         "meterDescription": "{{context}}。コンテキストウィンドウの {{percent}}% を使用中"
       },
       "queued": {

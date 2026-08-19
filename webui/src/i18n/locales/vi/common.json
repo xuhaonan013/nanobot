@@ -1184,7 +1184,6 @@
       "context": {
         "tooltip": "Ngữ cảnh của yêu cầu mô hình gần nhất: {{tokens}}{{capacity}}",
         "details": "Mức dùng ngữ cảnh",
-        "lastMeasured": "Được đo sau yêu cầu mô hình trước đó",
         "meterDescription": "{{context}}. Đã dùng {{percent}}% cửa sổ ngữ cảnh."
       },
       "queued": {

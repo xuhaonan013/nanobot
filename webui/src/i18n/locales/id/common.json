@@ -1184,7 +1184,6 @@
       "context": {
         "tooltip": "Konteks permintaan model terakhir: {{tokens}}{{capacity}}",
         "details": "Penggunaan konteks",
-        "lastMeasured": "Diukur setelah permintaan model sebelumnya",
         "meterDescription": "{{context}}. {{percent}}% jendela konteks telah digunakan."
       },
       "queued": {

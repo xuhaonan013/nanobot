@@ -569,12 +569,9 @@ describe("ThreadComposer", () => {
 
     fireEvent.click(context);
     expect(screen.getByRole("dialog", { name: "Context usage" })).toHaveTextContent(
-      "Context usage",
+      "Context usage 74.9K / 1M",
     );
-    expect(screen.getByRole("dialog")).toHaveTextContent("74.9K / 1M");
-    expect(screen.getByRole("dialog")).toHaveTextContent(
-      "Measured after the previous model request",
-    );
+    expect(screen.getByRole("dialog")).toHaveClass("w-fit", "px-3", "py-2");
     expect(screen.getByRole("dialog")).not.toHaveTextContent("Available");
   });
 

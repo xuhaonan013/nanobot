@@ -1197,7 +1197,6 @@
       "context": {
         "tooltip": "最近一次模型请求的上下文：{{tokens}}{{capacity}}",
         "details": "上下文用量",
-        "lastMeasured": "在上一次模型请求后测得",
         "meterDescription": "{{context}}。已使用上下文窗口的 {{percent}}%。"
       },
       "queued": {
