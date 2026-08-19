@@ -554,14 +554,10 @@ function PresetProviderIcon({
     <span
       data-testid={testId}
       className={cn(
-        "grid shrink-0 place-items-center overflow-hidden",
-        needsSetup ? "text-amber-800 dark:text-amber-200" : "rounded-full border bg-background",
+        "grid shrink-0 place-items-center",
+        needsSetup && "text-amber-800 dark:text-amber-200",
         isHero ? "h-4 w-4" : "h-[18px] w-[18px]",
       )}
-      style={{
-        borderColor: !needsSetup && brand ? `${brand.color}28` : undefined,
-        boxShadow: !needsSetup && brand ? `inset 0 0 0 1px ${brand.color}18` : undefined,
-      }}
       aria-hidden
     >
       {needsSetup ? (
@@ -573,7 +569,7 @@ function PresetProviderIcon({
           draggable={false}
           decoding="async"
           loading="lazy"
-          className={cn("object-contain", isHero ? "h-3 w-3" : "h-3.5 w-3.5")}
+          className={cn("object-contain", isHero ? "h-3.5 w-3.5" : "h-[18px] w-[18px]")}
           onLoad={onLogoLoad}
           onError={onLogoError}
         />
