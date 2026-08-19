@@ -1181,6 +1181,7 @@
       "removeQuotedContext": "移除引用內容",
       "modelNotConfigured": "尚未設定模型",
       "configureModel": "設定模型",
+      "switchModel": "切換此對話使用的模型",
       "context": {
         "tooltip": "最近一次模型請求的上下文：{{tokens}}{{capacity}}",
         "details": "上下文用量",

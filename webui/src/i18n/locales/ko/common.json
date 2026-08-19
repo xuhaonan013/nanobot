@@ -1181,6 +1181,7 @@
       "removeQuotedContext": "인용한 문맥 제거",
       "modelNotConfigured": "모델이 설정되지 않음",
       "configureModel": "모델 설정",
+      "switchModel": "이 대화에서 사용할 모델 전환",
       "context": {
         "tooltip": "가장 최근 모델 요청의 컨텍스트: {{tokens}}{{capacity}}",
         "details": "컨텍스트 사용량",

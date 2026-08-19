@@ -1195,6 +1195,7 @@
       "removeQuotedContext": "Remover contexto citado",
       "modelNotConfigured": "Modelo não configurado",
       "configureModel": "Configurar modelo",
+      "switchModel": "Alternar o modelo desta conversa",
       "context": {
         "tooltip": "Contexto da última solicitação ao modelo: {{tokens}}{{capacity}}",
         "details": "Uso do contexto",

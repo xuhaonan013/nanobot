@@ -1195,6 +1195,7 @@
       "removeQuotedContext": "Remove quoted context",
       "modelNotConfigured": "Model not configured",
       "configureModel": "Configure model",
+      "switchModel": "Switch model for this chat",
       "context": {
         "tooltip": "Last measured context usage: {{tokens}}{{capacity}}",
         "details": "Context usage",

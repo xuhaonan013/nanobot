@@ -1181,6 +1181,7 @@
       "removeQuotedContext": "Hapus konteks kutipan",
       "modelNotConfigured": "Model belum dikonfigurasi",
       "configureModel": "Konfigurasi model",
+      "switchModel": "Ganti model untuk percakapan ini",
       "context": {
         "tooltip": "Konteks permintaan model terakhir: {{tokens}}{{capacity}}",
         "details": "Penggunaan konteks",
