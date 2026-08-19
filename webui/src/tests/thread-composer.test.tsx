@@ -614,6 +614,7 @@ describe("ThreadComposer", () => {
     fireEvent.pointerDown(badge, { pointerId: 1, pointerType: "touch", clientY: 100 });
     act(() => vi.advanceTimersByTime(400));
     expect(screen.getByTestId("composer-model-pill-viewport")).toBeInTheDocument();
+    expect(screen.getByTestId("composer-model-pill-layout")).toHaveClass("invisible");
 
     fireEvent.pointerMove(badge, { pointerId: 1, pointerType: "touch", clientY: 56 });
     fireEvent.pointerUp(badge, { pointerId: 1, pointerType: "touch", clientY: 56 });

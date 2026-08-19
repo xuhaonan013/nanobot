@@ -330,42 +330,47 @@ export function ModelPresetBadge({
           )}
         >
           {motion ? (
-            <span
-              data-testid="composer-model-pill-viewport"
-              className={cn(
-                "pointer-events-none absolute -left-2 right-0 overflow-hidden bg-transparent",
-                isHero ? "-bottom-2.5 -top-2.5" : "-bottom-3 -top-3",
-              )}
-              aria-hidden
-            >
-              <span
-                data-testid="composer-model-pill-track"
-                data-settling={motion.settling ? "true" : undefined}
-                className="ml-auto flex w-[calc(100%-0.5rem)] flex-col items-end gap-1 will-change-transform transition-transform duration-200 ease-out motion-reduce:transition-none"
-                onTransitionEnd={(event) => {
-                  if (motion.settling && event.currentTarget === event.target) setMotion(null);
-                }}
-                style={{
-                  paddingTop: isHero ? "10px" : "12px",
-                  transform: `translate3d(0, ${-pillStride * (2 + motion.remainder)}px, 0)`,
-                }}
-              >
-                {PILL_OFFSETS.map((offset) => {
-                  const preset = presets[wrapIndex(motion.index + offset, presets.length)];
-                  return (
-                    <PresetPill
-                      key={motion.index + offset}
-                      label={preset.name}
-                      modelDetail={preset.model}
-                      provider={preset.provider}
-                      isHero={isHero}
-                      offset={offset}
-                      scale={motion.settling ? 1 : dockScale(offset - motion.remainder)}
-                    />
-                  );
-                })}
+            <>
+              <span data-testid="composer-model-pill-layout" className="invisible" aria-hidden>
+                {pill}
               </span>
-            </span>
+              <span
+                data-testid="composer-model-pill-viewport"
+                className={cn(
+                  "pointer-events-none absolute -left-2 right-0 overflow-hidden bg-transparent",
+                  isHero ? "-bottom-2.5 -top-2.5" : "-bottom-3 -top-3",
+                )}
+                aria-hidden
+              >
+                <span
+                  data-testid="composer-model-pill-track"
+                  data-settling={motion.settling ? "true" : undefined}
+                  className="ml-auto flex w-[calc(100%-0.5rem)] flex-col items-end gap-1 will-change-transform transition-transform duration-200 ease-out motion-reduce:transition-none"
+                  onTransitionEnd={(event) => {
+                    if (motion.settling && event.currentTarget === event.target) setMotion(null);
+                  }}
+                  style={{
+                    paddingTop: isHero ? "10px" : "12px",
+                    transform: `translate3d(0, ${-pillStride * (2 + motion.remainder)}px, 0)`,
+                  }}
+                >
+                  {PILL_OFFSETS.map((offset) => {
+                    const preset = presets[wrapIndex(motion.index + offset, presets.length)];
+                    return (
+                      <PresetPill
+                        key={motion.index + offset}
+                        label={preset.name}
+                        modelDetail={preset.model}
+                        provider={preset.provider}
+                        isHero={isHero}
+                        offset={offset}
+                        scale={motion.settling ? 1 : dockScale(offset - motion.remainder)}
+                      />
+                    );
+                  })}
+                </span>
+              </span>
+            </>
           ) : pill}
         </button>
       </PopoverTrigger>
