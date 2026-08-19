@@ -1012,7 +1012,7 @@ describe("MessageBubble", () => {
     expect(screen.queryByLabelText("File attachment")).not.toBeInTheDocument();
   });
 
-  it("renders trustworthy turn usage without confusing cumulative input for context", () => {
+  it("keeps turn usage focused on the completed reply", () => {
     const message: UIMessage = {
       id: "a-usage",
       role: "assistant",
@@ -1034,8 +1034,8 @@ describe("MessageBubble", () => {
     const usage = screen.getByText("12.4K in · 823 out · 78% cached · 18s");
     expect(usage).toHaveAttribute("data-turn-usage");
     fireEvent.focus(usage);
-    expect(screen.getByRole("tooltip")).toHaveTextContent("Context now: 8.1K / 128K");
-    expect(screen.getByRole("tooltip")).toHaveTextContent("3 calls this turn");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("12.4K in · 823 out · 78% cached · 18s");
+    expect(screen.getByRole("tooltip")).not.toHaveTextContent("Context now");
   });
 
   it("marks estimated usage and omits cache when the provider did not report it", () => {

@@ -1194,6 +1194,17 @@
       "removeQuotedContext": "移除引用内容",
       "modelNotConfigured": "模型未配置",
       "configureModel": "配置模型",
+      "context": {
+        "label": "上下文 {{tokens}}{{capacity}}",
+        "tooltip": "最近一次模型请求的上下文：{{tokens}}{{capacity}}",
+        "details": "上下文用量",
+        "lastMeasured": "在上一次模型请求后测得",
+        "meterDescription": "{{context}}。已使用上下文窗口的 {{percent}}%。",
+        "percentUsed": "已使用 {{percent}}%",
+        "used": "已使用",
+        "remaining": "可用",
+        "window": "窗口上限"
+      },
       "queued": {
         "label": "排队中的引导消息",
         "guide": "引导",

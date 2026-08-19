@@ -34,7 +34,11 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { copyTextToClipboard } from "@/lib/clipboard";
-import { fmtDateTime, formatMessageEndTime } from "@/lib/format";
+import {
+  fmtDateTime,
+  formatCompactTokenCount,
+  formatMessageEndTime,
+} from "@/lib/format";
 import { toMediaAttachment } from "@/lib/media";
 import { matchingSlashCommand } from "@/lib/slash-command";
 import { sessionHandleColor } from "@/lib/session-handle";
@@ -177,16 +181,6 @@ function MessageCopyButton({ content }: { content: string }) {
   );
 }
 
-function compactTokenCount(value: number): string {
-  if (value < 1_000) return Math.round(value).toLocaleString();
-  if (value < 1_000_000) {
-    const digits = value < 100_000 ? 1 : 0;
-    return `${Number((value / 1_000).toFixed(digits))}K`;
-  }
-  const digits = value < 100_000_000 ? 1 : 0;
-  return `${Number((value / 1_000_000).toFixed(digits))}M`;
-}
-
 function compactDuration(milliseconds: number): string {
   const seconds = milliseconds / 1_000;
   if (seconds < 10) return `${seconds.toFixed(1)}s`;
@@ -198,19 +192,17 @@ function compactDuration(milliseconds: number): string {
 function TurnUsageMeta({
   usage,
   latencyMs,
-  contextWindowTokens,
 }: {
   usage: TurnUsage;
   latencyMs?: number;
-  contextWindowTokens?: number;
 }) {
   const { t } = useTranslation();
   const prompt = usage.prompt_tokens;
   const completion = usage.completion_tokens;
   const approximate = (usage.estimated_tokens ?? 0) > 0 ? "~" : "";
   const parts: string[] = [];
-  if (typeof prompt === "number") parts.push(`${approximate}${compactTokenCount(prompt)} in`);
-  if (typeof completion === "number") parts.push(`${approximate}${compactTokenCount(completion)} out`);
+  if (typeof prompt === "number") parts.push(`${approximate}${formatCompactTokenCount(prompt)} in`);
+  if (typeof completion === "number") parts.push(`${approximate}${formatCompactTokenCount(completion)} out`);
   if (
     typeof usage.cached_tokens === "number"
     && typeof prompt === "number"
@@ -222,22 +214,6 @@ function TurnUsageMeta({
   if (parts.length === 0) return null;
 
   const details: string[] = [];
-  if (typeof usage.context_tokens === "number") {
-    const capacity = typeof contextWindowTokens === "number"
-      ? ` / ${compactTokenCount(contextWindowTokens)}`
-      : "";
-    details.push(t("message.usage.context", {
-      defaultValue: "Context now: {{tokens}}{{capacity}}",
-      tokens: compactTokenCount(usage.context_tokens),
-      capacity,
-    }));
-  }
-  if (typeof usage.request_count === "number") {
-    details.push(t("message.usage.requests", {
-      defaultValue: "{{count}} calls this turn",
-      count: usage.request_count,
-    }));
-  }
   if (approximate) {
     details.push(t("message.usage.estimated", { defaultValue: "Includes estimated usage" }));
   }
@@ -638,7 +614,6 @@ export function MessageBubble({
               <TurnUsageMeta
                 usage={message.usage!}
                 latencyMs={message.latencyMs}
-                contextWindowTokens={message.contextWindowTokens}
               />
             ) : null}
             {showAssistantTimestamp ? (

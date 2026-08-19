@@ -52,6 +52,11 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
   floatingItemClassName,
   floatingSurfaceElevationClassName,
   floatingSurfaceVisualClassName,
@@ -112,6 +117,7 @@ import {
   readDraggedSession,
 } from "@/lib/session-drag";
 import { formatQuotedUserMessage } from "@/lib/user-message-quote";
+import { formatCompactTokenCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const VOICE_SHORTCUT_CODE = "KeyD";
@@ -178,6 +184,187 @@ function getVoiceShortcutLabel(): string {
   }
 }
 
+export interface ComposerContextUsage {
+  contextTokens: number;
+  contextWindowTokens?: number;
+}
+
+function ComposerContextBadge({ usage }: { usage: ComposerContextUsage | null }) {
+  const { t } = useTranslation();
+  if (!usage || !Number.isFinite(usage.contextTokens) || usage.contextTokens < 0) return null;
+
+  const context = formatCompactTokenCount(usage.contextTokens);
+  const contextWindow = typeof usage.contextWindowTokens === "number"
+    && Number.isFinite(usage.contextWindowTokens)
+    && usage.contextWindowTokens > 0
+    ? usage.contextWindowTokens
+    : null;
+  const capacity = contextWindow !== null
+    ? ` / ${formatCompactTokenCount(contextWindow)}`
+    : "";
+  const label = t("thread.composer.context.label", {
+    defaultValue: "Context {{tokens}}{{capacity}}",
+    tokens: context,
+    capacity,
+  });
+  const percentage = contextWindow === null
+    ? null
+    : Math.min(100, Math.round(usage.contextTokens / contextWindow * 100));
+  const remaining = contextWindow === null
+    ? null
+    : Math.max(0, contextWindow - usage.contextTokens);
+  const status = percentage === null
+    ? "unknown"
+    : percentage >= 90
+      ? "critical"
+      : percentage >= 75
+        ? "caution"
+        : "normal";
+  const contextDescription = t("thread.composer.context.tooltip", {
+    defaultValue: "Last measured context usage: {{tokens}}{{capacity}}",
+    tokens: context,
+    capacity,
+  });
+  const meterDescription = percentage === null
+    ? contextDescription
+    : t("thread.composer.context.meterDescription", {
+      defaultValue: "{{context}}. {{percent}}% of the context window is used.",
+      context: contextDescription,
+      percent: percentage,
+    });
+  const ringCircumference = 2 * Math.PI * 6;
+  const ringLength = percentage === null ? 0 : ringCircumference * percentage / 100;
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          data-testid="composer-context-usage"
+          aria-label={meterDescription}
+          className={cn(
+            "inline-flex min-w-0 max-w-[min(40vw,16rem)] shrink items-center gap-1.5",
+            "rounded-full border border-border/55 bg-card py-1 pl-2 pr-2.5 text-[11px] leading-none",
+            "text-muted-foreground/80 shadow-[0_2px_8px_rgba(15,23,42,0.04)]",
+            "transition-colors hover:border-border hover:text-foreground/75",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          )}
+        >
+          {contextWindow !== null ? (
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              className={cn(
+                "size-3.5 shrink-0 -rotate-90",
+                status === "critical" && "text-destructive",
+                status === "caution" && "text-amber-600 dark:text-amber-400",
+                status === "normal" && "text-muted-foreground/75",
+              )}
+            >
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                className="opacity-20"
+              />
+              <circle
+                cx="8"
+                cy="8"
+                r="6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeDasharray={`${ringLength} ${ringCircumference}`}
+                data-testid="composer-context-meter"
+              />
+            </svg>
+          ) : null}
+          <span className="truncate tabular-nums">{label}</span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="end"
+        sideOffset={8}
+        role="dialog"
+        aria-label={t("thread.composer.context.details", { defaultValue: "Context usage" })}
+        className="w-60 rounded-control p-3"
+      >
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-sm font-medium text-foreground">
+            {t("thread.composer.context.details", { defaultValue: "Context usage" })}
+          </p>
+          {percentage !== null ? (
+            <span
+              className={cn(
+                "shrink-0 text-xs font-medium tabular-nums",
+                status === "critical" && "text-destructive",
+                status === "caution" && "text-amber-600 dark:text-amber-400",
+                status === "normal" && "text-muted-foreground",
+              )}
+            >
+              {t("thread.composer.context.percentUsed", {
+                defaultValue: "{{percent}}% used",
+                percent: percentage,
+              })}
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          {t("thread.composer.context.lastMeasured", {
+            defaultValue: "Measured after the previous model request",
+          })}
+        </p>
+        {percentage !== null ? (
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className={cn(
+                "h-full rounded-full transition-[width] duration-300 ease-out",
+                status === "critical" && "bg-destructive",
+                status === "caution" && "bg-amber-500",
+                status === "normal" && "bg-muted-foreground/60",
+              )}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+        ) : null}
+        <dl className="mt-3 grid gap-1.5 text-xs">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-muted-foreground">
+              {t("thread.composer.context.used", { defaultValue: "Used" })}
+            </dt>
+            <dd className="font-medium tabular-nums text-foreground">{context}</dd>
+          </div>
+          {remaining !== null ? (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {t("thread.composer.context.remaining", { defaultValue: "Available" })}
+              </dt>
+              <dd className="font-medium tabular-nums text-foreground">
+                {formatCompactTokenCount(remaining)}
+              </dd>
+            </div>
+          ) : null}
+          {contextWindow !== null ? (
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">
+                {t("thread.composer.context.window", { defaultValue: "Window" })}
+              </dt>
+              <dd className="font-medium tabular-nums text-foreground">
+                {formatCompactTokenCount(contextWindow)}
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 interface ThreadComposerProps {
   onSend: (
     content: string,
@@ -198,6 +385,7 @@ interface ThreadComposerProps {
   modelNeedsSetup?: boolean;
   fallbackModelName?: string | null;
   onModelBadgeClick?: () => void;
+  contextUsage?: ComposerContextUsage | null;
   variant?: "thread" | "hero";
   slashCommands?: SlashCommand[];
   cliApps?: CliAppInfo[];
@@ -895,6 +1083,7 @@ export function ThreadComposer({
   modelNeedsSetup = false,
   fallbackModelName = null,
   onModelBadgeClick,
+  contextUsage = null,
   variant = "thread",
   slashCommands = [],
   cliApps = [],
@@ -2443,6 +2632,7 @@ export function ThreadComposer({
                 onClick={modelNeedsSetup ? onModelBadgeClick : undefined}
               />
             ) : null}
+            {!voiceRecorder.isRecording ? <ComposerContextBadge usage={contextUsage} /> : null}
             {showVoiceButton ? (
               <TooltipProvider delayDuration={220} skipDelayDuration={80}>
                 <Tooltip>

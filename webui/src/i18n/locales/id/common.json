@@ -1181,6 +1181,17 @@
       "removeQuotedContext": "Hapus konteks kutipan",
       "modelNotConfigured": "Model belum dikonfigurasi",
       "configureModel": "Konfigurasi model",
+      "context": {
+        "label": "Konteks {{tokens}}{{capacity}}",
+        "tooltip": "Konteks permintaan model terakhir: {{tokens}}{{capacity}}",
+        "details": "Penggunaan konteks",
+        "lastMeasured": "Diukur setelah permintaan model sebelumnya",
+        "meterDescription": "{{context}}. {{percent}}% jendela konteks telah digunakan.",
+        "percentUsed": "{{percent}}% digunakan",
+        "used": "Digunakan",
+        "remaining": "Tersedia",
+        "window": "Jendela"
+      },
       "queued": {
         "label": "Panduan antrean",
         "guide": "Pandu",

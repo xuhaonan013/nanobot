@@ -1182,6 +1182,17 @@
       "removeQuotedContext": "Quitar contexto citado",
       "modelNotConfigured": "Modelo no configurado",
       "configureModel": "Configurar modelo",
+      "context": {
+        "label": "Contexto {{tokens}}{{capacity}}",
+        "tooltip": "Contexto de la última solicitud al modelo: {{tokens}}{{capacity}}",
+        "details": "Uso del contexto",
+        "lastMeasured": "Medido después de la solicitud anterior al modelo",
+        "meterDescription": "{{context}}. Se usa el {{percent}} % de la ventana de contexto.",
+        "percentUsed": "Se usa el {{percent}} %",
+        "used": "Usado",
+        "remaining": "Disponible",
+        "window": "Ventana"
+      },
       "queued": {
         "label": "Guía en cola",
         "guide": "Guiar",

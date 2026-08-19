@@ -544,6 +544,38 @@ describe("ThreadComposer", () => {
     expect(screen.getByText("gpt-5.6-sol")).toBeInTheDocument();
   });
 
+  it("shows the latest measured context beside the model selector", () => {
+    render(
+      <ThreadComposer
+        onSend={vi.fn()}
+        modelLabel="gpt-5.6-sol"
+        modelPreset="gpt-5-6-sol"
+        modelProvider="openai_codex"
+        contextUsage={{
+          contextTokens: 74_900,
+          contextWindowTokens: 1_000_000,
+        }}
+        placeholder="Ask anything..."
+      />,
+    );
+
+    const context = screen.getByTestId("composer-context-usage");
+    expect(context).toHaveTextContent("Context 74.9K / 1M");
+    expect(screen.getByTestId("composer-context-meter")).toBeInTheDocument();
+    expect(context).toHaveAccessibleName(
+      "Last measured context usage: 74.9K / 1M. 7% of the context window is used.",
+    );
+
+    fireEvent.click(context);
+    expect(screen.getByRole("dialog", { name: "Context usage" })).toHaveTextContent(
+      "Context usage",
+    );
+    expect(screen.getByRole("dialog")).toHaveTextContent("7% used");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Used74.9K");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Available925K");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Window1M");
+  });
+
   it("keeps the thread composer compact while matching the hero style", () => {
     render(
       <ThreadComposer
