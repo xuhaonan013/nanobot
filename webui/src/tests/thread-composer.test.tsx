@@ -603,6 +603,7 @@ describe("ThreadComposer", () => {
       "aria-selected",
       "true",
     );
+    expect(document.activeElement).toBe(within(picker).getByRole("option", { name: "kimi" }));
     fireEvent.click(within(picker).getByRole("option", { name: "dspro" }));
     expect(onPresetChange).toHaveBeenCalledWith("dspro");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
