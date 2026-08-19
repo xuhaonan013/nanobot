@@ -111,6 +111,7 @@ export function ModelPresetBadge({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [motion, setMotion] = useState<PresetMotion | null>(null);
+  const [motionWidth, setMotionWidth] = useState<number | null>(null);
   const gestureRef = useRef<PresetGesture | null>(null);
   const suppressClickRef = useRef(false);
   const activeName = modelPreset?.trim() || "";
@@ -162,17 +163,22 @@ export function ModelPresetBadge({
     gestureRef.current = null;
   };
 
+  const clearMotion = () => {
+    setMotion(null);
+    setMotionWidth(null);
+  };
+
   useEffect(() => {
     if (!canSwitch) {
       clearGesture();
-      setMotion(null);
+      clearMotion();
     }
     return clearGesture;
   }, [canSwitch]);
 
   useEffect(() => {
     if (!motion?.settling) return;
-    const timer = setTimeout(() => setMotion(null), SETTLE_MS + 80);
+    const timer = setTimeout(clearMotion, SETTLE_MS + 80);
     return () => clearTimeout(timer);
   }, [motion?.settling]);
 
@@ -202,6 +208,7 @@ export function ModelPresetBadge({
     gesture.timer = setTimeout(() => {
       if (gestureRef.current !== gesture) return;
       gesture.active = true;
+      setMotionWidth(Math.round(gesture.target.getBoundingClientRect().width) || null);
       updateMotion(gesture, gesture.latestY);
       gesture.target.addEventListener("touchmove", preventTouchScroll, { passive: false });
       try {
@@ -233,7 +240,7 @@ export function ModelPresetBadge({
       event.currentTarget.releasePointerCapture?.(gesture.pointerId);
     }
     if (!commit || !gesture.active) {
-      setMotion(null);
+      clearMotion();
       return;
     }
     suppressClickRef.current = true;
@@ -299,6 +306,7 @@ export function ModelPresetBadge({
       <PopoverTrigger asChild>
         <button
           type="button"
+          data-switching={motion ? "true" : undefined}
           aria-label={label}
           aria-expanded={open}
           onPointerDown={handlePointerDown}
@@ -321,9 +329,12 @@ export function ModelPresetBadge({
             event.preventDefault();
             event.stopPropagation();
           }}
-          style={{ touchAction: "manipulation" }}
+          style={{
+            touchAction: "manipulation",
+            width: motionWidth ? `${motionWidth}px` : undefined,
+          }}
           className={cn(
-            "thread-composer-model-badge group relative inline-flex w-fit min-w-0 max-w-[min(18rem,44vw)] cursor-pointer appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline-none motion-reduce:transition-none",
+            "thread-composer-model-badge group relative inline-flex w-fit min-w-0 max-w-[min(18rem,44vw)] cursor-pointer appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline-none",
             motion && "z-10 cursor-grabbing",
             !motion && "cursor-grab",
             isHero ? "h-8" : "h-9",
@@ -331,13 +342,13 @@ export function ModelPresetBadge({
         >
           {motion ? (
             <>
-              <span data-testid="composer-model-pill-layout" className="invisible" aria-hidden>
+              <span data-testid="composer-model-pill-layout" className="invisible inline-flex h-full shrink-0" aria-hidden>
                 {pill}
               </span>
               <span
                 data-testid="composer-model-pill-viewport"
                 className={cn(
-                  "pointer-events-none absolute -left-2 right-0 overflow-hidden bg-transparent",
+                  "composer-model-pill-viewport pointer-events-none absolute -left-2 right-0 overflow-hidden bg-transparent",
                   isHero ? "-bottom-2.5 -top-2.5" : "-bottom-3 -top-3",
                 )}
                 aria-hidden
@@ -345,9 +356,9 @@ export function ModelPresetBadge({
                 <span
                   data-testid="composer-model-pill-track"
                   data-settling={motion.settling ? "true" : undefined}
-                  className="ml-auto flex w-[calc(100%-0.5rem)] flex-col items-end gap-1 will-change-transform transition-transform duration-200 ease-out motion-reduce:transition-none"
+                  className="composer-model-pill-track ml-auto flex w-[calc(100%-0.5rem)] flex-col items-end gap-1 will-change-transform"
                   onTransitionEnd={(event) => {
-                    if (motion.settling && event.currentTarget === event.target) setMotion(null);
+                    if (motion.settling && event.currentTarget === event.target) clearMotion();
                   }}
                   style={{
                     paddingTop: isHero ? "10px" : "12px",
@@ -501,6 +512,7 @@ function PresetPill({
         "transition-[color,background-color,border-color,transform] duration-150 ease-out group-focus-visible:ring-2 group-focus-visible:ring-ring/45",
         needsSetup && "border-amber-500/35 bg-amber-50/70 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200",
         isHero ? "gap-1.5 px-2.5 text-[12px]" : "gap-2 px-3 text-[12.5px]",
+        offset !== undefined && "composer-model-pill-dock",
       )}
       style={scale === undefined ? undefined : {
         height: `${isHero ? 32 : 36}px`,
