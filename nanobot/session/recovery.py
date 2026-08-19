@@ -86,7 +86,13 @@ def record_pending_followup(session: Session, message: InboundMessage) -> str | 
             "metadata": metadata_value,
         }
     )
-    session.metadata[PENDING_FOLLOWUPS_KEY] = records[-20:]
+    # This journal is the recovery source of truth, not a mirror of the
+    # bounded in-memory injection queue.  A queued turn can receive more
+    # follow-ups than the live queue accepts; dropping older journal entries
+    # would make those acknowledged user messages unrecoverable after a
+    # gateway restart.  Entries are removed only once their user rows are
+    # committed by ``acknowledge_pending_followups``.
+    session.metadata[PENDING_FOLLOWUPS_KEY] = records
     session.updated_at = datetime.now()
     return followup_id
 

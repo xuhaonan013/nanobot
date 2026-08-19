@@ -1341,9 +1341,6 @@ class AgentLoop:
                     try:
                         self._pending_queues[effective_key].put_nowait(pending_msg)
                     except asyncio.QueueFull:
-                        if followup_id is not None:
-                            acknowledge_pending_followups(session, [followup_id])
-                            self.sessions.save(session)
                         logger.warning(
                             "Pending queue full for session {}, falling back to queued task",
                             effective_key,

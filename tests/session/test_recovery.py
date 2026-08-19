@@ -109,6 +109,33 @@ async def test_live_turn_followup_survives_restart_until_it_is_committed(tmp_pat
     assert PENDING_FOLLOWUPS_KEY not in restored.metadata
 
 
+def test_followup_journal_keeps_every_uncommitted_message(tmp_path: Path) -> None:
+    """A live queue limit must never truncate durable WebUI follow-ups."""
+    sessions = SessionManager(tmp_path)
+    session = sessions.get_or_create("websocket:chat")
+    followup_ids = [
+        record_pending_followup(
+            session,
+            InboundMessage(
+                channel="websocket",
+                sender_id="user",
+                chat_id="chat",
+                content=f"follow-up-{index}",
+                metadata={"webui": True},
+            ),
+        )
+        for index in range(21)
+    ]
+
+    assert all(followup_ids)
+    sessions.save(session)
+    restarted = SessionManager(tmp_path)
+    restored = restarted.get_or_create("websocket:chat")
+    assert [message.content for message in pending_followups(restored)] == [
+        f"follow-up-{index}" for index in range(21)
+    ]
+
+
 @pytest.mark.asyncio
 async def test_completed_tools_wait_for_confirmation_after_restart(tmp_path: Path) -> None:
     sessions = SessionManager(tmp_path)
