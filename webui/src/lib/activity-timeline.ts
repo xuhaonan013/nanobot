@@ -42,9 +42,10 @@ export function hasPendingAgentActivity(messages: UIMessage[]): boolean {
  *
  *   user → [one live/completed activity surface] → [one final answer]
  *
- * Assistant text that is followed by another activity is a model snippet. It
- * remains visible in the activity timeline, but never creates a second answer
- * bubble. This is the same causal model used by Codex-style transcripts.
+ * Assistant text that is followed by another activity is an intermediate model
+ * segment. It remains in the activity timeline, where the renderer keeps its
+ * normal Markdown surface, but it never creates a second answer bubble. This
+ * is the same causal model used by Codex-style transcripts.
  */
 export function normalizeActivityTimeline(
   messages: UIMessage[],
@@ -72,8 +73,8 @@ export function normalizeActivityTimeline(
     const finalAnswerIndex = answerIndices.at(-1)?.index;
     // A replay can deliver a completed answer before a late trace row. Keep
     // that answer visible, but place the late activity in the single activity
-    // surface before it. A still-streaming answer followed by activity is an
-    // intermediate model segment and stays compact inside that surface.
+    // surface before it. An answer followed by more activity is an
+    // intermediate model segment and stays in that surface in turn order.
     const hasFinalAnswer = finalAnswerIndex !== undefined
       && (finalAnswerIndex > lastActivityIndex || ordered[finalAnswerIndex].isStreaming !== true);
 
@@ -174,7 +175,9 @@ function modelActivitySnippet(message: UIMessage): UIMessage {
     id: `${message.id}-activity`,
     activityKind: "model",
     turnPhase: "activity",
-    isStreaming: false,
+    // Keep the source stream state so the activity surface can render this
+    // segment with the same Markdown streaming semantics as a normal answer.
+    isStreaming: message.isStreaming,
   };
 }
 

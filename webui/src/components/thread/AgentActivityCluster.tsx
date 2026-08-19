@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   Clock3,
   Layers,
-  MessageSquareText,
   Search,
   Server,
   Terminal,
@@ -12,6 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { MarkdownText } from "@/components/MarkdownText";
 import { cliAppInitials, mcpPresetInitials } from "@/components/CliAppMentionText";
 import { ActivityStep } from "@/components/thread/activity/ActivityStep";
 import { coalesceActivityMessages } from "@/components/thread/activity/activity-message-model";
@@ -56,7 +56,7 @@ export { isAgentActivityMember, isReasoningOnlyAssistant };
 interface ActivityCounts {
   reasoningSteps: number;
   toolCalls: number;
-  modelSnippets: number;
+  modelSegments: number;
   cliCount: number;
   mcpCount: number;
   fileCount: number;
@@ -93,12 +93,12 @@ function countActivity(
 ): ActivityCounts {
   let reasoningSteps = 0;
   let toolCalls = 0;
-  let modelSnippets = 0;
+  let modelSegments = 0;
   const cliCount = cliRuns.length;
   const mcpCount = mcpRuns.length;
   for (const m of messages) {
     if (m.activityKind === "model") {
-      modelSnippets += 1;
+      modelSegments += 1;
       continue;
     }
     if (isReasoningOnlyAssistant(m)) {
@@ -117,7 +117,7 @@ function countActivity(
   return {
     reasoningSteps,
     toolCalls,
-    modelSnippets,
+    modelSegments,
     cliCount,
     mcpCount,
     fileCount: fileEdits.length,
@@ -139,7 +139,7 @@ interface AgentActivityClusterProps {
 }
 
 /**
- * One fold wrapping the complete middle of a turn: reasoning, model snippets,
+ * One fold wrapping the complete middle of a turn: reasoning, model segments,
  * tool traces, and file edits. The final assistant answer stays outside it.
  */
 export function AgentActivityCluster({
@@ -173,7 +173,7 @@ export function AgentActivityCluster({
   const {
     reasoningSteps,
     toolCalls,
-    modelSnippets,
+    modelSegments,
     cliCount,
     mcpCount,
     fileCount,
@@ -195,7 +195,7 @@ export function AgentActivityCluster({
     ? outerOpenLocal
     : isTurnStreaming || completionHoldOpen || (wasTurnStreaming && !isTurnStreaming);
 
-  const hasVisibleActivity = reasoningSteps > 0 || toolCalls > 0 || modelSnippets > 0 || cliCount > 0 || mcpCount > 0 || fileCount > 0;
+  const hasVisibleActivity = reasoningSteps > 0 || toolCalls > 0 || modelSegments > 0 || cliCount > 0 || mcpCount > 0 || fileCount > 0;
   const hasOnlyFileActivity = fileCount > 0 && activityMessages.every(messageHasOnlyFileActivity);
   const durationMs = activityDurationMs(
     activityMessages,
@@ -348,6 +348,7 @@ export function AgentActivityCluster({
           active={isTurnStreaming}
           cliAppsByName={cliAppsByName}
           mcpPresetsByName={mcpPresetsByName}
+          onOpenFilePreview={onOpenFilePreview}
         />
         {fileEdits.length ? (
           <FileEditGroup
@@ -408,35 +409,29 @@ function traceLines(message: UIMessage): string[] {
   return message.content.trim() ? [message.content] : [];
 }
 
-function compactModelActivityText(content: string): string {
-  const normalized = content.replace(/\s+/g, " ").trim();
-  if (normalized.length <= 180) return normalized;
-  return `${normalized.slice(0, 177).trimEnd()}…`;
-}
-
 function ActivityMessageTimeline({
   messages,
   active,
   cliAppsByName,
   mcpPresetsByName,
+  onOpenFilePreview,
 }: {
   messages: UIMessage[];
   active: boolean;
   cliAppsByName: Map<string, CliAppInfo>;
   mcpPresetsByName: Map<string, McpPresetInfo>;
+  onOpenFilePreview?: (path: string) => void;
 }) {
   const items: ReactNode[] = [];
 
   messages.forEach((message, index) => {
     if (message.activityKind === "model") {
       items.push(
-        <ActivityStep
+        <ActivityModelMessage
           key={message.id}
-          icon={MessageSquareText}
-          label={compactModelActivityText(message.content)}
-          ariaLabel={message.content}
-          tone="neutral"
-          labelClassName="text-muted-foreground/78"
+          message={message}
+          active={active}
+          onOpenFilePreview={onOpenFilePreview}
         />,
       );
       return;
@@ -464,6 +459,40 @@ function ActivityMessageTimeline({
     }
   });
   return <>{items}</>;
+}
+
+/**
+ * Keep an intermediate assistant segment as normal Markdown. The activity
+ * surface owns ordering and lifecycle, not a reduced rendering mode: users
+ * should see the same prose, links, and code treatment before and after the
+ * surrounding turn is folded.
+ */
+function ActivityModelMessage({
+  message,
+  active,
+  onOpenFilePreview,
+}: {
+  message: UIMessage;
+  active: boolean;
+  onOpenFilePreview?: (path: string) => void;
+}) {
+  if (!message.content.trim()) return null;
+  return (
+    <div
+      data-testid="activity-model-message"
+      data-assistant-selectable={active && message.isStreaming ? undefined : "true"}
+      className="w-full min-w-0 py-1 text-[15px]"
+      style={{ lineHeight: "var(--cjk-line-height)" }}
+    >
+      <MarkdownText
+        streaming={active && !!message.isStreaming}
+        preserveStreamingLayout
+        onOpenFilePreview={onOpenFilePreview}
+      >
+        {message.content}
+      </MarkdownText>
+    </div>
+  );
 }
 
 function ActivityTraceList({
