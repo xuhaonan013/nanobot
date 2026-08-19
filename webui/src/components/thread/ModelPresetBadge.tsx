@@ -380,10 +380,6 @@ export function ModelPresetBadge({
           "origin-[var(--radix-popover-content-transform-origin)] p-1.5 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-bottom-1 data-[state=open]:slide-in-from-bottom-1 duration-200 ease-out motion-reduce:animate-none",
         )}
       >
-        <p className="px-2.5 pb-1.5 pt-1 text-[11.5px] font-medium text-muted-foreground">
-          {switchModelLabel}
-        </p>
-        <div className="h-px bg-border/55" />
         <div
           role="listbox"
           aria-label={switchModelLabel}
