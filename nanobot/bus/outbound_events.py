@@ -67,7 +67,6 @@ class RecoveryStateEvent(OutboundEvent):
     status: str
     recovery_id: str
     reason: str | None = None
-    message: str | None = None
     attempts: int = 0
 
 

@@ -302,10 +302,9 @@ def recovery_state_from_metadata(metadata: Mapping[str, Any] | None) -> dict[str
     if status not in _RECOVERY_STATUSES or not isinstance(recovery_id, str):
         return None
     payload: dict[str, Any] = {"status": status, "recovery_id": recovery_id}
-    for key in ("reason", "message"):
-        item = state.get(key)
-        if isinstance(item, str) and item:
-            payload[key] = item
+    reason = state.get("reason")
+    if isinstance(reason, str) and reason:
+        payload["reason"] = reason
     attempts = state.get("attempts")
     if isinstance(attempts, int) and attempts >= 0:
         payload["attempts"] = attempts
@@ -360,14 +359,13 @@ class RecoveryCoordinator:
                 await self._requeue_pending_followups(session)
             except Exception:
                 logger.exception("failed to recover interrupted WebUI session {}", session.key)
-                recovery_id = self._recovery_id(session)
+                state = recovery_state_from_metadata(session.metadata)
                 failed = self._set_state(
                     session,
                     status="failed",
-                    recovery_id=recovery_id,
-                    attempts=self._recovery_attempts(session),
+                    recovery_id=cast(str, state["recovery_id"]) if state else uuid4().hex,
+                    attempts=cast(int, state.get("attempts", 0)) if state else 0,
                     reason="recovery_failed",
-                    message="The interrupted task could not be recovered safely.",
                 )
                 self.sessions.save(session)
                 await self._publish(route[1], failed)
@@ -398,7 +396,6 @@ class RecoveryCoordinator:
                 recovery_id=cast(str, state["recovery_id"]),
                 attempts=cast(int, state.get("attempts", 0)),
                 reason="superseded",
-                message="The interrupted task was replaced by your newer message.",
             )
             self.sessions.save(session)
             await self._publish(message.chat_id, recovered)
@@ -419,7 +416,6 @@ class RecoveryCoordinator:
             recovery_id=cast(str, state["recovery_id"]),
             attempts=cast(int, state.get("attempts", 0)),
             reason="continued",
-            message="The interrupted task was recovered.",
         )
         self.sessions.save(session)
         await self._publish(route[1], recovered)
@@ -446,7 +442,6 @@ class RecoveryCoordinator:
                 recovery_id=recovery_id,
                 attempts=cast(int, state.get("attempts", 0)),
                 reason="dismissed",
-                message="The interrupted task was dismissed.",
             )
             self.sessions.save(session)
             await self._publish(chat_id, next_state)
@@ -461,7 +456,6 @@ class RecoveryCoordinator:
             recovery_id=recovery_id,
             attempts=cast(int, state.get("attempts", 0)) + 1,
             reason="user_confirmed",
-            message="Continuing the interrupted task from saved context.",
             resume_message_count=len(session.messages),
         )
         self.sessions.save(session)
@@ -488,7 +482,6 @@ class RecoveryCoordinator:
                         recovery_id=cast(str, state["recovery_id"]),
                         attempts=cast(int, state.get("attempts", 0)),
                         reason="committed",
-                        message="The interrupted task had already completed.",
                     )
                 else:
                     next_state = self._set_state(
@@ -497,10 +490,6 @@ class RecoveryCoordinator:
                         recovery_id=cast(str, state["recovery_id"]),
                         attempts=cast(int, state.get("attempts", 1)),
                         reason="loop_guard",
-                        message=(
-                            "Recovery was interrupted again. "
-                            "Continue only after reviewing the task."
-                        ),
                     )
                 self.sessions.save(session)
                 await self._publish(chat_id, next_state)
@@ -517,10 +506,6 @@ class RecoveryCoordinator:
                     recovery_id=uuid4().hex,
                     attempts=0,
                     reason="interrupted_without_checkpoint",
-                    message=(
-                        "The task was interrupted before completion. "
-                        "Review it before continuing; tools will not be replayed automatically."
-                    ),
                 )
                 self.sessions.save(session)
                 await self._publish(chat_id, waiting, session_updated=True)
@@ -537,7 +522,6 @@ class RecoveryCoordinator:
                 recovery_id=cast(str, state["recovery_id"]),
                 attempts=cast(int, state.get("attempts", 1)),
                 reason="loop_guard",
-                message="Recovery was interrupted again. Continue only after reviewing the task.",
             )
             self.sessions.save(session)
             await self._publish(chat_id, waiting)
@@ -554,7 +538,6 @@ class RecoveryCoordinator:
                 recovery_id=recovery_id,
                 attempts=0,
                 reason="checkpoint_unknown",
-                message="The interrupted task has an unknown recovery state. Review it before continuing.",
             )
             self.sessions.save(session)
             await self._publish(chat_id, waiting, session_updated=True)
@@ -567,7 +550,6 @@ class RecoveryCoordinator:
                 recovery_id=recovery_id,
                 attempts=0,
                 reason="answer_restored",
-                message="The completed answer was restored after restart.",
             )
             self.sessions.save(session)
             await self._publish(chat_id, recovered, session_updated=True)
@@ -580,7 +562,6 @@ class RecoveryCoordinator:
                 recovery_id=recovery_id,
                 attempts=0,
                 reason="tool_state_unknown",
-                message="A tool may have been interrupted. It will not run again without confirmation.",
             )
             self.sessions.save(session)
             await self._publish(chat_id, waiting, session_updated=True)
@@ -596,7 +577,6 @@ class RecoveryCoordinator:
             recovery_id=recovery_id,
             attempts=0,
             reason="restart_requires_confirmation",
-            message="The task was interrupted by a gateway restart. Review it before continuing.",
         )
         self.sessions.save(session)
         await self._publish(chat_id, waiting, session_updated=True)
@@ -636,20 +616,6 @@ class RecoveryCoordinator:
             await self.bus.publish_inbound(message)
 
     @staticmethod
-    def _recovery_id(session: Session) -> str:
-        state = recovery_state_from_metadata(session.metadata)
-        if state is not None:
-            return cast(str, state["recovery_id"])
-        return uuid4().hex
-
-    @staticmethod
-    def _recovery_attempts(session: Session) -> int:
-        state = recovery_state_from_metadata(session.metadata)
-        if state is None:
-            return 0
-        return cast(int, state.get("attempts", 0))
-
-    @staticmethod
     def _resume_message_count(session: Session) -> int | None:
         raw_value = cast(object, session.metadata.get(RECOVERY_METADATA_KEY))
         value = cast(dict[str, Any], raw_value) if isinstance(raw_value, dict) else None
@@ -673,7 +639,6 @@ class RecoveryCoordinator:
                     status=cast(str, state["status"]),
                     recovery_id=cast(str, state["recovery_id"]),
                     reason=cast(str | None, state.get("reason")),
-                    message=cast(str | None, state.get("message")),
                     attempts=cast(int, state.get("attempts", 0)),
                 ),
             )
@@ -695,7 +660,6 @@ class RecoveryCoordinator:
         recovery_id: str,
         attempts: int,
         reason: str,
-        message: str,
         resume_message_count: int | None = None,
     ) -> dict[str, Any]:
         state = {
@@ -703,7 +667,6 @@ class RecoveryCoordinator:
             "recovery_id": recovery_id,
             "attempts": max(0, attempts),
             "reason": reason,
-            "message": message,
             "updated_at": datetime.now().isoformat(),
         }
         if resume_message_count is not None:

@@ -2659,7 +2659,6 @@ async def test_recovery_state_is_a_structured_event_not_assistant_text() -> None
             status="awaiting_user",
             recovery_id="recovery-1",
             reason="tool_state_unknown",
-            message="Review before continuing.",
             attempts=1,
         ),
     ))
@@ -2670,7 +2669,6 @@ async def test_recovery_state_is_a_structured_event_not_assistant_text() -> None
         "status": "awaiting_user",
         "recovery_id": "recovery-1",
         "reason": "tool_state_unknown",
-        "message": "Review before continuing.",
         "attempts": 1,
     }]
 

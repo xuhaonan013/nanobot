@@ -875,7 +875,6 @@ export function useNanobotStream(
           status: ev.status,
           recovery_id: ev.recovery_id,
           ...(ev.reason ? { reason: ev.reason } : {}),
-          ...(ev.message ? { message: ev.message } : {}),
           ...(typeof ev.attempts === "number" ? { attempts: ev.attempts } : {}),
         };
         setRecoveryState(next);

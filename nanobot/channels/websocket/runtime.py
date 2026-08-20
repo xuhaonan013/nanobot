@@ -2028,8 +2028,6 @@ class WebSocketChannel(BaseChannel):
         }
         if event.reason:
             body["reason"] = event.reason
-        if event.message:
-            body["message"] = event.message
         raw = json.dumps(body, ensure_ascii=False)
         for connection in list(self._subs.get(chat_id, ())):
             await self._safe_send_to(connection, raw, label=" recovery_state ")

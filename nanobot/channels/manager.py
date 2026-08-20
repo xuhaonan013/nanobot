@@ -654,7 +654,6 @@ class ChannelManager:
                             ).hexdigest()[:16]
                         ),
                         reason="restart_completed",
-                        message="Gateway restart completed.",
                     )
                     if notice.channel == "websocket"
                     else None

@@ -421,7 +421,6 @@ describe("useNanobotStream", () => {
         recovery_id: "recovery-1",
         status: "awaiting_user",
         reason: "tool_state_uncertain",
-        message: "A tool may have been interrupted.",
       });
     });
 
@@ -429,7 +428,6 @@ describe("useNanobotStream", () => {
       recovery_id: "recovery-1",
       status: "awaiting_user",
       reason: "tool_state_uncertain",
-      message: "A tool may have been interrupted.",
     });
     expect(result.current.isStreaming).toBe(false);
     expect(result.current.runStartedAt).toBeNull();

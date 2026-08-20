@@ -55,7 +55,6 @@ export interface RecoveryState {
   status: RecoveryStatus;
   recovery_id: string;
   reason?: string;
-  message?: string;
   attempts?: number;
 }
 
