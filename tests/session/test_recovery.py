@@ -58,11 +58,8 @@ async def test_stale_incomplete_transcript_waits_for_confirmation(tmp_path: Path
     session = sessions.get_or_create("websocket:chat")
     _persist(sessions, session)
     monkeypatch.setattr(
-        "nanobot.webui.transcript.read_transcript_lines",
-        lambda _key: [
-            {"event": "user", "text": "run the task"},
-            {"event": "message", "kind": "tool_hint", "text": "shell running"},
-        ],
+        "nanobot.webui.transcript.has_unfinished_transcript_tail",
+        lambda _key: True,
     )
 
     coordinator, bus, restarted = _coordinator(tmp_path)

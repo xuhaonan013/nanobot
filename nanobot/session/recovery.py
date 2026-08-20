@@ -595,17 +595,8 @@ class RecoveryCoordinator:
             status="awaiting_user",
             recovery_id=recovery_id,
             attempts=0,
-            reason=(
-                "tool_state_unknown"
-                if phase in _UNCERTAIN_TOOL_PHASES or pending_calls
-                else "restart_requires_confirmation"
-            ),
-            message=(
-                "A tool may have been interrupted. Review it before continuing; "
-                "tools will not be replayed automatically."
-                if phase in _UNCERTAIN_TOOL_PHASES or pending_calls
-                else "The task was interrupted by a gateway restart. Review it before continuing."
-            ),
+            reason="restart_requires_confirmation",
+            message="The task was interrupted by a gateway restart. Review it before continuing.",
         )
         self.sessions.save(session)
         await self._publish(chat_id, waiting, session_updated=True)
@@ -734,9 +725,9 @@ class RecoveryCoordinator:
         partial turn from being presented as active forever after a restart.
         """
         try:
-            from nanobot.webui.transcript import has_pending_tool_calls, read_transcript_lines
+            from nanobot.webui.transcript import has_unfinished_transcript_tail
 
-            return has_pending_tool_calls(read_transcript_lines(session.key))
+            return has_unfinished_transcript_tail(session.key)
         except (OSError, ValueError, TypeError):
             # Recovery must fail closed if the optional display transcript is
             # corrupt or unavailable; the normal checkpoint path still applies.
