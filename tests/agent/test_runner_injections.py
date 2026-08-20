@@ -26,7 +26,7 @@ def _make_injection_callback(queue: asyncio.Queue):
     return inject_cb
 
 
-def _make_loop(tmp_path):
+def _make_loop(tmp_path, *, recovery_admission=None):
     from nanobot.agent.loop import AgentLoop
     from nanobot.bus.queue import MessageBus
 
@@ -39,7 +39,12 @@ def _make_loop(tmp_path):
          patch("nanobot.agent.loop.SubagentManager") as mock_sub_mgr:
         mock_sub_mgr.return_value.cancel_by_session = AsyncMock(return_value=0)
         mock_sub_mgr.return_value.close = AsyncMock()
-        loop = AgentLoop(bus=bus, provider=provider, workspace=tmp_path)
+        loop = AgentLoop(
+            bus=bus,
+            provider=provider,
+            workspace=tmp_path,
+            recovery_admission=recovery_admission,
+        )
     return loop
 
 @pytest.mark.asyncio
@@ -986,11 +991,10 @@ async def test_websocket_followup_is_admitted_before_recovery_queue(tmp_path):
     """Recovery admission runs before a newer WebUI message is injected."""
     from nanobot.bus.events import InboundMessage
 
-    loop = _make_loop(tmp_path)
-    loop._dispatch = AsyncMock()  # type: ignore[method-assign]
     admission = MagicMock()
     admission.admit = AsyncMock(return_value=True)
-    loop.recovery_admission = admission
+    loop = _make_loop(tmp_path, recovery_admission=admission)
+    loop._dispatch = AsyncMock()  # type: ignore[method-assign]
 
     session_key = "websocket:chat"
     pending = asyncio.Queue(maxsize=20)
@@ -1398,6 +1402,8 @@ async def test_pending_queue_overflow_keeps_websocket_followup_durable(tmp_path)
     await asyncio.wait_for(dispatched.wait(), timeout=2)
 
     assert [message.content for message in pending_followups(session)] == ["durable follow-up"]
+    dispatched_msg = loop._dispatch.await_args.args[0]
+    assert dispatched_msg.metadata["_recovery_followup_id"]
 
     release_dispatch.set()
     loop.stop()

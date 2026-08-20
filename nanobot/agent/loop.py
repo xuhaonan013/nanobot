@@ -85,6 +85,8 @@ from nanobot.session.recovery import (
     RecoveryAdmission,
     acknowledge_pending_followups,
     record_pending_followup,
+    restore_pending_interruption,
+    restore_runtime_checkpoint,
 )
 from nanobot.session.summary import SessionSummary
 from nanobot.triggers.local_turns import LocalTriggerTurnCoordinator
@@ -298,13 +300,14 @@ class AgentLoop:
         restart_mode: str = "auto",
         local_trigger_store: LocalTriggerStore | None = None,
         idle_compact_check_interval_seconds: int = 0,
+        recovery_admission: RecoveryAdmission | None = None,
     ):
         from nanobot.config.schema import ToolsConfig
 
         _tc = tools_config or ToolsConfig()
         defaults = AgentDefaults()
         self.bus = bus
-        self.recovery_admission: RecoveryAdmission | None = None
+        self._recovery_admission = recovery_admission
         if turn_delivery_factory is not None:
             if turn_delivery_factory.bus is not bus:
                 raise ValueError("turn delivery factory must use the agent message bus")
@@ -735,6 +738,9 @@ class AgentLoop:
                 extra[RUNTIME_CONTEXT_HISTORY_META] = runtime_context_meta
             session.add_message("user", text, **extra)
             self._mark_pending_user_turn(session)
+            followup_id = msg.metadata.get(PENDING_FOLLOWUP_ID_KEY)
+            if isinstance(followup_id, str) and followup_id:
+                acknowledge_pending_followups(session, [followup_id])
             self.sessions.save(session)
             return True
         return False
@@ -1304,8 +1310,8 @@ class AgentLoop:
                 if (
                     effective_key in self._pending_queues
                     and msg.channel == "websocket"
-                    and self.recovery_admission is not None
-                    and not await self.recovery_admission.admit(msg)
+                    and self._recovery_admission is not None
+                    and not await self._recovery_admission.admit(msg)
                 ):
                     continue
                 # If this session already has an active pending queue (i.e. a task
@@ -1344,6 +1350,7 @@ class AgentLoop:
                             "Pending queue full for session {}, falling back to queued task",
                             effective_key,
                         )
+                        msg = pending_msg
                     else:
                         logger.info(
                             "Routed follow-up message to pending queue for session {}",
@@ -1368,7 +1375,7 @@ class AgentLoop:
         Normal cancellation intentionally materializes partial output so a
         stopped gateway leaves a readable conversation.  A managed restart is
         different: RecoveryCoordinator needs the checkpoint intact to safely
-        continue the unfinished turn after the new gateway is ready.
+        offer the unfinished turn for explicit continuation after restart.
         """
         self._preserve_inflight_turns_on_shutdown = True
 
@@ -1378,7 +1385,7 @@ class AgentLoop:
         if session_key != msg.session_key:
             msg = dataclasses.replace(msg, session_key_override=session_key)
         recovery_task_registered = False
-        recovery_admission = self.recovery_admission
+        recovery_admission = self._recovery_admission
         current_task: asyncio.Task[Any] | None = None
         if recovery_admission is not None:
             recovery_id = msg.metadata.get(RECOVERY_INBOUND_METADATA_KEY)
@@ -1809,11 +1816,9 @@ class AgentLoop:
 
         if self._restore_runtime_checkpoint(session):
             self.sessions.save(session)
-        from nanobot.session.recovery import RECOVERY_INBOUND_METADATA_KEY
-
         if (
             RECOVERY_INBOUND_METADATA_KEY not in msg.metadata
-            and self._restore_pending_user_turn(session)
+            and restore_pending_interruption(session)
         ):
             self.sessions.save(session)
 
@@ -2302,15 +2307,7 @@ class AgentLoop:
 
     def _restore_runtime_checkpoint(self, session: Session) -> bool:
         """Materialize an unfinished turn into session history before a new request."""
-        from nanobot.session.recovery import restore_runtime_checkpoint
-
         return restore_runtime_checkpoint(session)
-
-    def _restore_pending_user_turn(self, session: Session) -> bool:
-        """Close a turn that only persisted the user message before crashing."""
-        from nanobot.session.recovery import restore_pending_interruption
-
-        return restore_pending_interruption(session)
 
     async def process_direct(
         self,
